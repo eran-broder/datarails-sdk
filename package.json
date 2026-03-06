@@ -1,0 +1,38 @@
+{
+  "name": "datarails-sdk",
+  "version": "1.0.0",
+  "description": "TypeScript SDK for Datarails API — login, query dashboards, reports, reconciliation, and more",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./login": {
+      "import": "./dist/login.js",
+      "types": "./dist/login.d.ts"
+    }
+  },
+  "bin": {
+    "datarails-login": "./dist/login.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "dist",
+    "src",
+    "skills",
+    ".claude-plugin"
+  ],
+  "keywords": ["datarails", "api", "sdk", "financial", "fpa"],
+  "author": "Eran Broder",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.5.0"
+  }
+}

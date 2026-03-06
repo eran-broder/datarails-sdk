@@ -1,0 +1,8 @@
+{
+  "name": "datarails-sdk",
+  "description": "Datarails API SDK — login with email/password, query financial data, dashboards, reports, and reconciliation",
+  "version": "1.0.0",
+  "author": {
+    "name": "Eran Broder"
+  }
+}
