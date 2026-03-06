@@ -26,23 +26,43 @@ npm install -g git+https://github.com/eranb/datarails-sdk.git
 
 ## Authentication
 
-The SDK authenticates via Descope (Datarails' auth provider). It handles the full flow automatically:
+The SDK authenticates via Descope (Datarails' auth provider). It handles the full flow automatically and caches the session to `~/.datarails-credentials.json` for 48 hours.
+
+**IMPORTANT — Credential flow:**
+1. Before making any API call, check if a cached session exists by running a quick test script (see below).
+2. If no cached session or the session is expired, **ask the user** to provide their Datarails credentials:
+   - Datarails URL (e.g. `https://app.datarails.com`)
+   - Email
+   - Password
+3. Once the user provides credentials, pass them directly to `loginOrLoadCached()`. **NEVER hard-code credentials in source files.** Always receive them from the user at runtime and pass them as string literals in an inline script.
+4. After the first successful login, the session is cached for 48h — subsequent scripts will auto-reuse it without asking again.
+
+### Check for existing session
+
+```typescript
+import { loadCredentials } from 'datarails-sdk';
+const cached = loadCredentials();
+if (cached) {
+  console.log('Session cached, expires:', new Date(cached.expiresAt).toISOString());
+} else {
+  console.log('No cached session — login required');
+}
+```
+
+### Login with user-provided credentials
+
+When the user gives you their URL, email, and password, use them directly:
 
 ```typescript
 import { loginOrLoadCached } from 'datarails-sdk';
 
-// Login (caches credentials to ~/.datarails-credentials.json for 48h)
 const auth = await loginOrLoadCached(
-  process.env.DATARAILS_URL!,
-  process.env.DATARAILS_EMAIL!,
-  process.env.DATARAILS_PASSWORD!
+  '<URL the user gave you>',
+  '<email the user gave you>',
+  '<password the user gave you>'
 );
+console.log('Logged in! Session cached.');
 ```
-
-**Credentials** must be provided via environment variables:
-- `DATARAILS_URL` — Your Datarails instance URL (e.g. `https://app.datarails.com`)
-- `DATARAILS_EMAIL` — Your login email
-- `DATARAILS_PASSWORD` — Your login password
 
 ## Quick Start
 
@@ -51,8 +71,9 @@ Write a TypeScript file and execute it with `npx tsx`:
 ```typescript
 import { DatarailsClient, loginOrLoadCached } from 'datarails-sdk';
 
-const baseUrl = process.env.DATARAILS_URL!;
-const auth = await loginOrLoadCached(baseUrl, process.env.DATARAILS_EMAIL!, process.env.DATARAILS_PASSWORD!);
+// Replace with actual credentials from the user (or rely on cached session)
+const baseUrl = '<user-provided URL>';
+const auth = await loginOrLoadCached(baseUrl, '<user-provided email>', '<user-provided password>');
 const client = new DatarailsClient({ baseUrl, auth });
 
 // Now use any of the 109 methods:
